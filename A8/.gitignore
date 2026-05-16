@@ -1,0 +1,27 @@
+# Python virtual environment
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Model duplicates
+models/Helsinki-NLP/
+en_model/
+
+# Test scripts
+copy_model.py
+download_model.py
+download_model_correctly.py
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# OS files
+.DS_Store
+Thumbs.db

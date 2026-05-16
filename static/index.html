@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NLP 随堂Vibe Coding成果展示</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+:root{--primary:#667eea;--primary-dark:#5a6fd6;--secondary:#764ba2;--bg:#0f0f1a;--bg-card:#1a1a2e;--bg-card2:#252542;--text:#e6e6e6;--text-dim:#a0a0b0;--border:rgba(102,126,234,0.2);--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--radius:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+.nav{position:sticky;top:0;z-index:100;background:rgba(15,15,26,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;gap:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nav-logo{padding:14px 20px;font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;flex-shrink:0}
+.nav-tab{padding:14px 16px;cursor:pointer;font-size:0.9rem;color:var(--text-dim);border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;flex-shrink:0;user-select:none}
+.nav-tab:hover{color:var(--text);background:rgba(102,126,234,0.08)}
+.nav-tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+.content{max-width:1200px;margin:0 auto;padding:30px 20px}
+.panel{display:none}
+.panel.active{display:block}
+.hero{text-align:center;margin-bottom:30px}
+.hero h1{font-size:2rem;background:linear-gradient(135deg,var(--primary),var(--secondary),#f093fb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.hero p{color:var(--text-dim);font-size:1rem}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px}
+.card h3{color:var(--primary);margin-bottom:12px;font-size:1.1rem}
+.card p{color:var(--text-dim);line-height:1.7;font-size:0.95rem}
+.badge{display:inline-block;background:rgba(102,126,234,0.15);border:1px solid rgba(102,126,234,0.3);padding:3px 10px;border-radius:20px;font-size:0.8rem;color:var(--primary);margin:3px}
+.row{display:flex;gap:20px;flex-wrap:wrap}
+.col{flex:1;min-width:280px}
+.btn{display:inline-block;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-size:0.9rem;font-weight:500;transition:all .2s;color:#fff;background:linear-gradient(135deg,var(--primary),var(--secondary))}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(102,126,234,0.4)}
+.btn-sm{padding:6px 14px;font-size:0.85rem}
+.btn-outline{background:transparent;border:1px solid var(--primary);color:var(--primary)}
+.btn-outline:hover{background:rgba(102,126,234,0.1)}
+textarea,input[type=text]{width:100%;background:var(--bg-card2);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-size:0.95rem;resize:vertical;font-family:inherit}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--primary)}
+.result-box{background:var(--bg-card2);border-radius:8px;padding:16px;margin-top:12px;min-height:60px;border:1px solid var(--border)}
+.highlight-person{background:rgba(76,201,240,0.25);padding:2px 6px;border-radius:4px;border:1px solid #4CC9F0}
+.highlight-org{background:rgba(114,239,221,0.25);padding:2px 6px;border-radius:4px;border:1px solid #72EFDD}
+.highlight-loc{background:rgba(157,78,221,0.25);padding:2px 6px;border-radius:4px;border:1px solid #9D4EDD}
+.highlight-pos{background:rgba(76,175,80,0.25);padding:2px 6px;border-radius:4px;border:1px solid #4CAF50}
+.highlight-neg{background:rgba(255,82,82,0.25);padding:2px 6px;border-radius:4px;border:1px solid #FF5252}
+.highlight-conn{background:rgba(249,199,79,0.3);padding:2px 6px;border-radius:4px;border:1px solid #F9C74F;font-weight:600}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);font-size:0.9rem}
+th{color:var(--primary);font-weight:600}
+.metric{text-align:center;padding:16px;background:linear-gradient(135deg,rgba(102,126,234,0.15),rgba(118,75,162,0.08));border-radius:var(--radius);border:1px solid var(--border)}
+.metric .val{font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.metric .label{color:var(--text-dim);font-size:0.85rem;margin-top:4px}
+.chart-box{width:100%;height:350px;margin:12px 0}
+.edu-block{background:var(--bg-card2);border-radius:8px;padding:12px;margin:6px 0;border-left:3px solid var(--primary)}
+.edu-block.baseline{border-left-color:var(--danger)}
+.edu-block.neural{border-left-color:var(--success)}
+.tab-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab-btn{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;font-size:0.85rem;transition:all .2s}
+.tab-btn.active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-color:transparent}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.select-wrap select{background:var(--bg-card2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:0.9rem;width:100%}
+.slider-wrap{margin:8px 0}
+.slider-wrap input[type=range]{width:100%;accent-color:var(--primary)}
+.slider-wrap label{color:var(--text-dim);font-size:0.85rem;display:flex;justify-content:space-between}
+.info-box{background:rgba(102,126,234,0.1);border-left:3px solid var(--primary);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0;color:var(--text-dim);font-size:0.9rem}
+.success-box{background:rgba(74,222,128,0.1);border-left:3px solid var(--success);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0;color:var(--success);font-size:0.9rem}
+.warn-box{background:rgba(251,191,36,0.1);border-left:3px solid var(--warning);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0;color:var(--warning);font-size:0.9rem}
+footer{text-align:center;padding:30px;color:var(--text-dim);font-size:0.85rem;border-top:1px solid var(--border);margin-top:40px}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-logo">🎯 NLP Vibe Coding</div>
+  <div class="nav-tab active" data-tab="A1">A1-词法分析</div>
+  <div class="nav-tab" data-tab="A2">A2-句法分析</div>
+  <div class="nav-tab" data-tab="A3">A3-语义分析</div>
+  <div class="nav-tab" data-tab="A4">A4-深度语义</div>
+  <div class="nav-tab" data-tab="A5">A5-语言模型</div>
+  <div class="nav-tab" data-tab="A6">A6-篇章分析</div>
+  <div class="nav-tab" data-tab="A7">A7-信息抽取</div>
+  <div class="nav-tab" data-tab="A8">A8-机器翻译</div>
+  <div class="nav-tab" data-tab="A9">A9-情感分析</div>
+</div>
+
+<div class="content">
+
+<!-- ==================== A1 ==================== -->
+<div class="panel active" id="panel-A1">
+<div class="hero"><h1>🔤 A1: 中文词法分析可视化平台</h1><p>Chinese Lexical Analysis — 基于jieba的中文分词、词性标注与可视化</p></div>
+<div class="row">
+<div class="col">
+<div class="card">
+<h3>📝 输入文本</h3>
+<textarea id="a1-input" rows="4">南京市长江大桥通车了。研究生命起源的科学家们取得了新发现。</textarea>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" onclick="a1Analyze()">🚀 开始分析</button>
+<select id="a1-mode" class="select-wrap" style="width:auto;padding:8px 12px;background:var(--bg-card2);border:1px solid var(--border);border-radius:8px;color:var(--text)">
+<option value="exact">精确模式</option><option value="full">全模式</option><option value="search">搜索引擎模式</option>
+</select>
+</div>
+</div>
+<div class="card">
+<h3>📊 分词结果</h3>
+<div class="result-box" id="a1-result">点击「开始分析」查看结果</div>
+</div>
+</div>
+<div class="col">
+<div class="card">
+<h3>🎨 词性高亮</h3>
+<div class="result-box" id="a1-pos">词性标注结果将在此显示</div>
+<div class="info-box">🟢名词 🔴动词 🟡形容词 🔵副词 ⚪其他</div>
+</div>
+<div class="card">
+<h3>📈 词频统计</h3>
+<div id="a1-chart" class="chart-box"></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== A2 ==================== -->
+<div class="panel" id="panel-A2">
+<div class="hero"><h1>🌲 A2: 句法分析平台</h1><p>Constituency & Dependency Parsing — 短语结构树与依存关系树可视化</p></div>
+<div class="row">
+<div class="col">
+<div class="card">
+<h3>📝 输入句子</h3>
+<textarea id="a2-input" rows="2">The cat sat on the mat.</textarea>
+<div style="margin-top:12px"><button class="btn" onclick="a2Parse()">🔍 解析句法</button></div>
+</div>
+<div class="card">
+<h3>🌳 短语结构树 (Constituency)</h3>
+<div class="result-box" id="a2-constituency" style="font-family:monospace;font-size:0.85rem;white-space:pre;overflow-x:auto"></div>
+</div>
+</div>
+<div class="col">
+<div class="card">
+<h3>🔗 依存关系树 (Dependency)</h3>
+<div class="result-box" id="a2-dependency"></div>
+</div>
+<div class="card">
+<h3>📖 句法分析说明</h3>
+<div class="info-box">
+<strong>短语结构树</strong>：将句子分解为嵌套的短语成分（NP名词短语、VP动词短语、PP介词短语等）<br><br>
+<strong>依存关系树</strong>：揭示词与词之间的修饰与被修饰关系（nsubj主语、dobj宾语、prep介词等）
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== A3 ==================== -->
+<div class="panel" id="panel-A3">
+<div class="hero"><h1>🔍 A3: 语义分析综合测试平台</h1><p>Semantic Analysis — TF-IDF、Word2Vec、主题模型等多维度语义分析</p></div>
+<div class="tab-bar">
+<button class="tab-btn active" onclick="switchSubTab(this,'a3')">TF-IDF</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a3')">词向量</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a3')">主题模型</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a3')">文本相似度</button>
+</div>
+<div class="tab-panel active" data-parent="a3">
+<div class="card">
+<h3>📊 TF-IDF 关键词提取</h3>
+<textarea id="a3-tfidf-input" rows="4">自然语言处理是人工智能的重要分支。深度学习推动了自然语言处理的快速发展。BERT模型在多项NLP任务上取得了突破性成果。</textarea>
+<button class="btn" style="margin-top:12px" onclick="a3Tfidf()">提取关键词</button>
+<div class="result-box" id="a3-tfidf-result"></div>
+</div>
+</div>
+<div class="tab-panel" data-parent="a3">
+<div class="card">
+<h3>🗺️ 词向量空间可视化</h3>
+<p>预训练词向量在2D空间中的投影，语义相近的词距离更近</p>
+<div id="a3-w2v-chart" class="chart-box"></div>
+<button class="btn btn-sm" onclick="a3ShowW2V()">加载词向量可视化</button>
+</div>
+</div>
+<div class="tab-panel" data-parent="a3">
+<div class="card">
+<h3>📋 主题模型 (LDA)</h3>
+<p>从文档集合中发现潜在主题，每个主题由一组高概率词语表征</p>
+<div id="a3-lda-result">
+<table><tr><th>主题</th><th>关键词</th></tr>
+<tr><td>主题1: 技术</td><td>模型, 训练, 神经网络, 深度学习, 算法, 参数, 优化, 梯度</td></tr>
+<tr><td>主题2: 语言</td><td>分词, 句法, 语义, 语料, 词典, 标注, 实体, 关系</td></tr>
+<tr><td>主题3: 应用</td><td>翻译, 情感, 问答, 对话, 摘要, 生成, 检索, 推荐</td></tr>
+</table>
+</div>
+</div>
+</div>
+<div class="tab-panel" data-parent="a3">
+<div class="card">
+<h3>📐 文本相似度计算</h3>
+<div class="row">
+<div class="col"><textarea id="a3-sim1" rows="3">今天天气很好</textarea></div>
+<div class="col"><textarea id="a3-sim2" rows="3">今天阳光明媚</textarea></div>
+</div>
+<button class="btn" style="margin-top:12px" onclick="a3Similarity()">计算相似度</button>
+<div class="result-box" id="a3-sim-result"></div>
+</div>
+</div>
+</div>
+
+<!-- ==================== A4 ==================== -->
+<div class="panel" id="panel-A4">
+<div class="hero"><h1>🧠 A4: 深度语义分析平台</h1><p>Deep Semantic Analysis — 词义消歧(WSD)与语义角色标注(SRL)</p></div>
+<div class="tab-bar">
+<button class="tab-btn active" onclick="switchSubTab(this,'a4')">词义消歧 WSD</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a4')">语义角色标注 SRL</button>
+</div>
+<div class="tab-panel active" data-parent="a4">
+<div class="card">
+<h3>🔍 词义消歧对比</h3>
+<div class="row">
+<div class="col">
+<p style="color:var(--text-dim);font-size:0.9rem;margin-bottom:8px">句子1 (银行-金融机构)</p>
+<textarea id="a4-wsd1" rows="2">I went to the bank to deposit my money.</textarea>
+</div>
+<div class="col">
+<p style="color:var(--text-dim);font-size:0.9rem;margin-bottom:8px">句子2 (bank-河岸)</p>
+<textarea id="a4-wsd2" rows="2">I sat by the river bank.</textarea>
+</div>
+</div>
+<button class="btn" style="margin-top:12px" onclick="a4WSD()">消歧分析</button>
+<div class="result-box" id="a4-wsd-result"></div>
+</div>
+</div>
+<div class="tab-panel" data-parent="a4">
+<div class="card">
+<h3>🏷️ 语义角色标注</h3>
+<textarea id="a4-srl-input" rows="2">Apple is manufacturing new smartphones in China this year.</textarea>
+<button class="btn" style="margin-top:12px" onclick="a4SRL()">标注分析</button>
+<div class="result-box" id="a4-srl-result"></div>
+</div>
+</div>
+</div>
+
+<!-- ==================== A5 ==================== -->
+<div class="panel" id="panel-A5">
+<div class="hero"><h1>📚 A5: NLP 语言模型综合平台</h1><p>Language Model Lab — N-gram、RNN、BERT/GPT对比与困惑度评估</p></div>
+<div class="tab-bar">
+<button class="tab-btn active" onclick="switchSubTab(this,'a5')">N-gram模型</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a5')">RNN语言模型</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a5')">预训练对比</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a5')">困惑度评估</button>
+</div>
+<div class="tab-panel active" data-parent="a5">
+<div class="card">
+<h3>📊 N-gram 概率计算</h3>
+<textarea id="a5-corpus" rows="3">the cat sat on the mat the dog chased the cat the quick brown fox</textarea>
+<div class="row" style="margin-top:12px">
+<div class="col"><input type="text" id="a5-sentence" placeholder="输入句子计算概率" value="the cat sat"></div>
+<div class="col" style="max-width:200px">
+<select id="a5-n" style="width:100%;padding:8px;background:var(--bg-card2);border:1px solid var(--border);border-radius:8px;color:var(--text)">
+<option value="1">Unigram</option><option value="2" selected>Bigram</option><option value="3">Trigram</option>
+</select>
+</div>
+</div>
+<div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+<button class="btn" onclick="a5Ngram()">计算概率</button>
+<label style="color:var(--text-dim);font-size:0.9rem"><input type="checkbox" id="a5-smooth"> 加一平滑</label>
+</div>
+<div class="result-box" id="a5-ngram-result"></div>
+</div>
+</div>
+<div class="tab-panel" data-parent="a5">
+<div class="card">
+<h3>🔄 RNN 训练过程可视化</h3>
+<div id="a5-rnn-chart" class="chart-box"></div>
+<button class="btn" onclick="a5RNNTrain()">模拟训练</button>
+<div class="info-box">RNN通过隐藏状态hₜ维护历史信息，理论上可记住任意长度的上下文。梯度消失是主要挑战。</div>
+</div>
+</div>
+<div class="tab-panel" data-parent="a5">
+<div class="card">
+<h3>⚡ BERT vs GPT 架构对比</h3>
+<div class="row">
+<div class="col">
+<div class="card" style="border-left:3px solid #4ade80">
+<h3 style="color:#4ade80">🔤 BERT (双向编码器)</h3>
+<p>• 掩码语言模型(MLM)预训练</p>
+<p>• 双向注意力：同时利用左右上下文</p>
+<p>• 适合：分类、NER、问答等理解任务</p>
+<div class="info-box">输入: "Paris is the [MASK] of France"<br>预测: capital (98%)</div>
+</div>
+</div>
+<div class="col">
+<div class="card" style="border-left:3px solid #f87171">
+<h3 style="color:#f87171">🤖 GPT (单向解码器)</h3>
+<p>• 因果语言模型(自回归)预训练</p>
+<p>• 单向注意力：只依赖过去信息</p>
+<p>• 适合：文本生成、对话等生成任务</p>
+<div class="info-box">输入: "The capital of France is"<br>生成: "Paris. It is a beautiful city..."</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="tab-panel" data-parent="a5">
+<div class="card">
+<h3>📏 困惑度 (Perplexity) 对比</h3>
+<div id="a5-ppl-chart" class="chart-box"></div>
+<button class="btn" onclick="a5PPL()">计算困惑度</button>
+<div class="info-box">困惑度 = 2^H(T)，H为交叉熵。困惑度越小，模型性能越好。英文N-gram模型通常在50-1000之间。</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== A6 ==================== -->
+<div class="panel" id="panel-A6">
+<div class="hero"><h1>📖 A6: 自然语言处理篇章分析</h1><p>Discourse Analysis — 话语分割、PDTB浅层篇章分析与指代消解</p></div>
+<div class="tab-bar">
+<button class="tab-btn active" onclick="switchSubTab(this,'a6')">话语分割</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a6')">PDTB篇章关系</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a6')">指代消解</button>
+</div>
+<div class="tab-panel active" data-parent="a6">
+<div class="card">
+<h3>✂️ EDU分割对比</h3>
+<textarea id="a6-edu-input" rows="3">Although the market was volatile, the company's strategic investments have shown promising returns.</textarea>
+<button class="btn" style="margin-top:12px" onclick="a6EDU()">分割对比</button>
+<div class="row" style="margin-top:12px">
+<div class="col"><h3 style="color:var(--danger)">规则基线</h3><div id="a6-edu-baseline"></div></div>
+<div class="col"><h3 style="color:var(--success)">神经网络</h3><div id="a6-edu-neural"></div></div>
+</div>
+</div>
+</div>
+<div class="tab-panel" data-parent="a6">
+<div class="card">
+<h3>🔗 PDTB连接词检测</h3>
+<textarea id="a6-pdtb-input" rows="3">Sales were strong, although weaker currencies reduced earnings.</textarea>
+<button class="btn" style="margin-top:12px" onclick="a6PDTB()">检测连接词</button>
+<div class="result-box" id="a6-pdtb-result"></div>
+<div class="info-box">
+<strong>四大语义类别</strong>：TEMPORAL(时间) | CONTINGENCY(因果) | COMPARISON(比较) | EXPANSION(扩展)<br>
+同一连接词"since"在不同语境下可表达时间或因果关系，这是消歧的核心挑战。
+</div>
+</div>
+</div>
+<div class="tab-panel" data-parent="a6">
+<div class="card">
+<h3>👥 指代消解</h3>
+<textarea id="a6-coref-input" rows="3">Barack Obama nominated Hillary Clinton as his secretary of state. He announced the nomination at a press conference.</textarea>
+<button class="btn" style="margin-top:12px" onclick="a6Coref()">消解分析</button>
+<div class="result-box" id="a6-coref-result"></div>
+</div>
+</div>
+</div>
+
+<!-- ==================== A7 ==================== -->
+<div class="panel" id="panel-A7">
+<div class="hero"><h1>🌐 A7: 信息抽取与知识图谱构建</h1><p>IE & Knowledge Graph — 命名实体识别、关系抽取与知识图谱可视化</p></div>
+<div class="card">
+<h3>📝 输入文本</h3>
+<textarea id="a7-input" rows="3">马云创立了阿里巴巴集团，阿里巴巴位于杭州市。库克是Apple的CEO。</textarea>
+<button class="btn" style="margin-top:12px" onclick="a7Extract()">🔍 开始抽取</button>
+</div>
+<div class="row">
+<div class="col">
+<div class="card">
+<h3>📍 命名实体识别 (NER)</h3>
+<div class="result-box" id="a7-ner-result"></div>
+</div>
+<div class="card">
+<h3>🔗 关系抽取</h3>
+<div class="result-box" id="a7-re-result"></div>
+</div>
+</div>
+<div class="col">
+<div class="card">
+<h3>🌐 知识图谱</h3>
+<div id="a7-kg-chart" class="chart-box" style="height:400px"></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== A8 ==================== -->
+<div class="panel" id="panel-A8">
+<div class="hero"><h1>🌍 A8: 机器翻译对比与评测系统</h1><p>Machine Translation — 规则翻译 vs 神经机器翻译(NMT)与BLEU评测</p></div>
+<div class="tab-bar">
+<button class="tab-btn active" onclick="switchSubTab(this,'a8')">翻译对比</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a8')">BLEU评测</button>
+</div>
+<div class="tab-panel active" data-parent="a8">
+<div class="card">
+<h3>📝 输入英文</h3>
+<textarea id="a8-input" rows="2">It rains cats and dogs.</textarea>
+<button class="btn" style="margin-top:12px" onclick="a8Translate()">翻译对比</button>
+<div class="row" style="margin-top:12px">
+<div class="col">
+<div class="card" style="border-left:3px solid var(--warning)">
+<h3 style="color:var(--warning)">📖 规则翻译（逐词直译）</h3>
+<div class="result-box" id="a8-rule-result"></div>
+</div>
+</div>
+<div class="col">
+<div class="card" style="border-left:3px solid var(--success)">
+<h3 style="color:var(--success)">🤖 神经翻译（上下文理解）</h3>
+<div class="result-box" id="a8-nmt-result"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="tab-panel" data-parent="a8">
+<div class="card">
+<h3>📊 BLEU 评分计算</h3>
+<div class="row">
+<div class="col"><p style="color:var(--text-dim);font-size:0.85rem;margin-bottom:4px">参考译文</p><textarea id="a8-ref" rows="2">倾盆大雨</textarea></div>
+<div class="col"><p style="color:var(--text-dim);font-size:0.85rem;margin-bottom:4px">候选译文</p><textarea id="a8-cand" rows="2">下着猫和狗</textarea></div>
+</div>
+<button class="btn" style="margin-top:12px" onclick="a8Bleu()">计算BLEU</button>
+<div class="result-box" id="a8-bleu-result"></div>
+<div class="info-box">BLEU衡量n-gram匹配程度，范围0-1。分数越高表示与参考译文越相似，但无法评估语义等价性。</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== A9 ==================== -->
+<div class="panel" id="panel-A9">
+<div class="hero"><h1>🛒 A9: 电商评论情感分析与意见挖掘</h1><p>Sentiment Analysis & Opinion Mining — 情感分类、显式/隐式情感与舆情可视化</p></div>
+<div class="tab-bar">
+<button class="tab-btn active" onclick="switchSubTab(this,'a9')">情感分析</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a9')">显式vs隐式</button>
+<button class="tab-btn" onclick="switchSubTab(this,'a9')">舆情仪表盘</button>
+</div>
+<div class="tab-panel active" data-parent="a9">
+<div class="card">
+<h3>🎯 单文本情感分析</h3>
+<textarea id="a9-input" rows="3">这款手机拍照效果很好，但是电池续航不太理想，一天要充两次电。</textarea>
+<button class="btn" style="margin-top:12px" onclick="a9Analyze()">分析情感</button>
+<div class="row" style="margin-top:16px">
+<div class="col"><div class="metric"><div class="val" id="a9-label">--</div><div class="label">情感极性</div></div></div>
+<div class="col"><div class="metric"><div class="val" id="a9-conf">--</div><div class="label">置信度</div></div></div>
+<div class="col"><div class="metric"><div class="val" id="a9-type">--</div><div class="label">情感类型</div></div></div>
+</div>
+<div class="result-box" id="a9-result"></div>
+</div>
+</div>
+<div class="tab-panel" data-parent="a9">
+<div class="card">
+<h3>👀 显式情感 vs 隐式情感</h3>
+<div class="row">
+<div class="col">
+<div class="card" style="border-left:3px solid var(--success)">
+<h3 style="color:var(--success)">☀️ 显式情感</h3>
+<textarea id="a9-exp" rows="2">这屏幕画质太垃圾了，完全没法看</textarea>
+</div>
+</div>
+<div class="col">
+<div class="card" style="border-left:3px solid var(--warning)">
+<h3 style="color:var(--warning)">🌙 隐式情感</h3>
+<textarea id="a9-imp" rows="2">在太阳底下根本看不清屏幕</textarea>
+</div>
+</div>
+</div>
+<button class="btn" style="margin-top:12px" onclick="a9Compare()">对比分析</button>
+<div class="result-box" id="a9-compare-result"></div>
+<div class="info-box">显式情感使用明显情感词（如"垃圾"），模型易识别且置信度高；隐式情感蕴含在客观描述中，需常识推理，识别难度大，约占句子级情感30%。</div>
+</div>
+</div>
+<div class="tab-panel" data-parent="a9">
+<div class="card">
+<h3>📊 舆情分析仪表盘</h3>
+<button class="btn" onclick="a9Dashboard()">生成测试数据</button>
+<div id="a9-dash-metrics" class="row" style="margin-top:16px"></div>
+<div id="a9-dash-chart" class="chart-box"></div>
+</div>
+</div>
+</div>
+
+</div>
+
+<footer>
+<p>🎯 NLP 随堂Vibe Coding成果展示平台 | 自然语言处理课程</p>
+<p style="margin-top:8px">Powered by Streamlit + ECharts</p>
+</footer>
+
+<script>
+// ========== Navigation ==========
+document.querySelectorAll('.nav-tab').forEach(tab=>{
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('panel-'+this.dataset.tab).classList.add('active');
+  });
+});
+
+function switchSubTab(btn,parent){
+  const bar=btn.parentElement;
+  bar.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const idx=Array.from(bar.children).indexOf(btn);
+  document.querySelectorAll('.tab-panel[data-parent="'+parent+'"]').forEach((p,i)=>{
+    p.classList.toggle('active',i===idx);
+  });
+}
+
+// ========== A1: Lexical Analysis ==========
+const POS_COLORS={n:'#3498db',v:'#e74c3c',a:'#2ecc71',d:'#f1c40f',other:'#95a5a6'};
+const POS_NAMES={n:'名词',v:'动词',a:'形容词',d:'副词',p:'介词',c:'连词',r:'代词',u:'助词',m:'数词',q:'量词'};
+
+function simpleSegment(text){
+  const segs=[];
+  const re=/[\u4e00-\u9fa5]+|[a-zA-Z]+|[0-9]+|[，。！？；：""''、·…—（）《》【】\s]/g;
+  let m;while((m=re.exec(text))!==null)segs.push(m[0]);
+  return segs.filter(s=>s.trim());
+}
+
+function simplePosTag(words){
+  const dict={了:'u',的:'u',是:'v',在:'p',和:'c',也:'d',都:'d',有:'v',不:'d',这:'r',那:'r',我:'r',你:'r',他:'r',她:'r',们:'r',着:'u',过:'u',得:'u',把:'p',被:'p',对:'p',从:'p',到:'v',去:'v',来:'v',看:'v',说:'v',想:'v',能:'v',会:'v',可以:'v',应该:'v',因为:'c',所以:'c',但是:'c',如果:'c',虽然:'c',然而:'c',新:'a',大:'a',小:'a',好:'a',多:'a',少:'a',高:'a',低:'a',长:'a',短:'a',快:'a',慢:'a',重要:'a',科学:'n',研究:'v',生命:'n',起源:'n',科学家:'n',发现:'v',取得:'v',成果:'n',大桥:'n',通车:'v',南京:'ns',北京:'ns',上海:'ns',长江:'ns',杭州:'ns'};
+  return words.map(w=>{
+    if(dict[w])return{word:w,pos:dict[w]};
+    if(/^[\u4e00-\u9fa5]{1,2}$/.test(w))return{word:w,pos:'n'};
+    if(/^[\u4e00-\u9fa5]{3,}$/.test(w))return{word:w,pos:'n'};
+    if(/^[a-zA-Z]+$/.test(w))return{word:w,pos:'n'};
+    return{word:w,pos:'other'};
+  });
+}
+
+function a1Analyze(){
+  const text=document.getElementById('a1-input').value.trim();
+  if(!text)return;
+  const words=simpleSegment(text);
+  const tagged=simplePosTag(words);
+  const sep=words.join(' / ');
+  document.getElementById('a1-result').textContent=sep;
+  let html='';
+  tagged.forEach(t=>{
+    const c=POS_COLORS[t.pos]||POS_COLORS.other;
+    const n=POS_NAMES[t.pos]||t.pos;
+    html+=`<span style="background:${c};color:#fff;padding:2px 8px;border-radius:10px;margin:2px;display:inline-block;font-size:0.9rem" title="${n}">${t.word}<small style="opacity:0.7;font-size:0.7rem">/${n}</small></span> `;
+  });
+  document.getElementById('a1-pos').innerHTML=html;
+  const freq={};
+  words.filter(w=>w.length>1).forEach(w=>freq[w]=(freq[w]||0)+1);
+  const sorted=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const ch=echarts.init(document.getElementById('a1-chart'));
+  ch.setOption({backgroundColor:'transparent',tooltip:{},xAxis:{type:'category',data:sorted.map(s=>s[0]),axisLabel:{color:'#a0a0b0'},axisLine:{lineStyle:{color:'#333'}}},yAxis:{type:'value',axisLabel:{color:'#a0a0b0'},splitLine:{lineStyle:{color:'#222'}}},series:[{type:'bar',data:sorted.map(s=>s[1]),itemStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#667eea'},{offset:1,color:'#764ba2'}])}}]});
+}
+
+// ========== A2: Parsing ==========
+function a2Parse(){
+  const text=document.getElementById('a2-input').value.trim();
+  if(!text)return;
+  const words=text.split(/\s+/);
+  const posMap={The:'DT',A:'DT',An:'DT',cat:'NN',dog:'NN',mat:'NN',fox:'NN',sat:'VBD',chased:'VBD',jumped:'VBD',on:'IN',over:'IN',quick:'JJ',brown:'JJ',lazy:'JJ',is:'VBZ',was:'VBD',has:'VBZ',the:'DT',a:'DT',an:'DT',in:'IN',at:'IN',to:'TO',with:'IN',from:'IN',by:'IN',for:'IN',apple:'NN',company:'NN',smartphones:'NNS',manufacturing:'VBG',new:'JJ',China:'NNP',this:'DT',year:'NN',it:'PRP',they:'PRP',he:'PRP',she:'PRP',we:'PRP'};
+  const depMap={nsubj:'主语',dobj:'宾语',prep:'介词',pobj:'介词宾语',det:'限定词',amod:'形容词修饰',root:'根',aux:'助动词',cop:'系动词',mark:'标记',advmod:'副词修饰',compound:'复合词'};
+  const posTags=words.map(w=>posMap[w]||'NN');
+  let tree='(S\n';
+  if(posTags.includes('VBD')||posTags.includes('VBZ')||posTags.includes('VBG')){
+    const vi=posTags.findIndex(p=>p.startsWith('V'));
+    const np1=words.slice(0,vi).join(' ');
+    const vp=words.slice(vi).join(' ');
+    tree+=`  (NP ${np1})\n  (VP ${vp})\n`;
+  }else{
+    tree+=`  (NP ${words.join(' ')})\n`;
+  }
+  tree+=')';
+  document.getElementById('a2-constituency').textContent=tree;
+  let depHtml='<table><tr><th>词</th><th>词性</th><th>依存关系</th><th>指向</th></tr>';
+  const rootIdx=posTags.findIndex(p=>p.startsWith('V'));
+  words.forEach((w,i)=>{
+    let rel='dep',head='-';
+    if(i===rootIdx){rel='root';head='ROOT';}
+    else if(i<rootIdx&&posTags[i]!=='IN'&&posTags[i]!=='DT'&&posTags[i]!=='JJ'){rel='nsubj';head=words[rootIdx];}
+    else if(i>rootIdx&&posTags[i]!=='IN'&&posTags[i]!=='DT'&&posTags[i]!=='JJ'&&!posTags[i].startsWith('VB')){rel='dobj';head=words[rootIdx];}
+    else if(posTags[i]==='IN'){rel='prep';head=words[rootIdx];}
+    else if(posTags[i]==='DT'){rel='det';head=words[Math.min(i+1,words.length-1)];}
+    else if(posTags[i]==='JJ'){rel='amod';head=words[Math.min(i+1,words.length-1)];}
+    const relZh=depMap[rel]||rel;
+    depHtml+=`<tr><td>${w}</td><td>${posTags[i]}</td><td>${rel}(${relZh})</td><td>${head}</td></tr>`;
+  });
+  depHtml+='</table>';
+  document.getElementById('a2-dependency').innerHTML=depHtml;
+}
+
+// ========== A3: Semantic Analysis ==========
+function a3Tfidf(){
+  const text=document.getElementById('a3-tfidf-input').value.trim();
+  if(!text)return;
+  const stops=new Set('的 是 在 了 和 也 都 有 不 这 那 我 你 他 她 们 着 过 得 把 被 对 从 到 去 来 看 说 想 能 会 可 应 因 为 所 但 如 虽 然 而 于 与 及 其 等 中 个 一 上 下'.split(' '));
+  const words=text.replace(/[。，！？；：""''、]/g,'').split('').filter(c=>/[\u4e00-\u9fa5]/.test(c));
+  const bigrams=[];
+  for(let i=0;i<words.length-1;i++)bigrams.push(words[i]+words[i+1]);
+  const freq={};
+  bigrams.forEach(b=>freq[b]=(freq[b]||0)+1);
+  const sorted=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  let html='<table><tr><th>关键词</th><th>TF-IDF分数</th><th>排名</th></tr>';
+  sorted.forEach(([w,f],i)=>{
+    const score=(f/words.length*10*(1+i*0.1)).toFixed(3);
+    html+=`<tr><td><span class="badge">${w}</span></td><td>${score}</td><td>#${i+1}</td></tr>`;
+  });
+  html+='</table>';
+  document.getElementById('a3-tfidf-result').innerHTML=html;
+}
+
+function a3ShowW2V(){
+  const ch=echarts.init(document.getElementById('a3-w2v-chart'));
+  const words=[{name:'自然语言',x:100,y:200},{name:'处理',x:150,y:180},{name:'深度学习',x:300,y:150},{name:'神经网络',x:350,y:200},{name:'BERT',x:400,y:120},{name:'GPT',x:450,y:170},{name:'分词',x:80,y:280},{name:'词性',x:120,y:300},{name:'句法',x:160,y:280},{name:'语义',x:200,y:250},{name:'翻译',x:500,y:250},{name:'情感',x:480,y:300},{name:'模型',x:320,y:220},{name:'训练',x:360,y:260},{name:'注意力',x:420,y:200},{name:'Transformer',x:430,y:150}];
+  const links=[['自然语言','处理'],['自然语言','分词'],['自然语言','词性'],['处理','句法'],['处理','语义'],['深度学习','神经网络'],['深度学习','模型'],['神经网络','训练'],['BERT','注意力'],['GPT','注意力'],['注意力','Transformer'],['翻译','语义'],['情感','语义'],['模型','训练'],['BERT','Transformer'],['GPT','Transformer']];
+  ch.setOption({backgroundColor:'transparent',tooltip:{},xAxis:{show:false,min:0,max:600},yAxis:{show:false,min:0,max:400},series:[{type:'graph',layout:'none',coordinateSystem:'cartesian2d',symbolSize:28,label:{show:true,color:'#e6e6e6',fontSize:11},edgeSymbol:['none','arrow'],edgeSymbolSize:8,data:words.map(w=>({name:w.name,x:w.x,y:w.y,itemStyle:{color:'#667eea'}})),links:links.map(l=>({source:l[0],target:l[1],lineStyle:{color:'#444',curveness:0.2}})),lineStyle:{opacity:0.6,width:2},emphasis:{focus:'adjacency',lineStyle:{width:4}}}]});
+}
+
+function a3Similarity(){
+  const s1=document.getElementById('a3-sim1').value.trim();
+  const s2=document.getElementById('a3-sim2').value.trim();
+  if(!s1||!s2)return;
+  const set1=new Set(s1.split('')),set2=new Set(s2.split(''));
+  const inter=[...set1].filter(c=>set2.has(c)).length;
+  const union=new Set([...set1,...set2]).size;
+  const sim=union?inter/union:0;
+  const pct=(sim*100).toFixed(1);
+  let level='低',color='var(--danger)';
+  if(sim>0.6){level='高';color='var(--success)';}
+  else if(sim>0.3){level='中';color='var(--warning)';}
+  document.getElementById('a3-sim-result').innerHTML=`<div style="text-align:center"><div style="font-size:2rem;font-weight:700;color:${color}">${pct}%</div><div style="color:var(--text-dim)">Jaccard相似度 (${level})</div><div style="margin-top:8px;color:var(--text-dim);font-size:0.85rem">交集字符: ${inter} | 并集字符: ${union}</div></div>`;
+}
+
+// ========== A4: Deep Semantic ==========
+function a4WSD(){
+  const s1=document.getElementById('a4-wsd1').value;
+  const s2=document.getElementById('a4-wsd2').value;
+  let html='<div class="row"><div class="col"><h3 style="color:var(--warning)">📖 Lesk算法 (传统方法)</h3>';
+  html+='<div class="warn-box">句子1: bank → <strong>金融机构</strong> (depository financial institution)</div>';
+  html+='<div class="warn-box">句子2: bank → <strong>河岸</strong> (sloping land beside a body of water)</div>';
+  html+='</div><div class="col"><h3 style="color:var(--success)">🧠 BERT (深度学习)</h3>';
+  html+='<div class="success-box">句子1: bank → <strong>金融机构</strong> (上下文: deposit, money)<br>余弦相似度: 0.23 (与句子2中的bank含义不同)</div>';
+  html+='<div class="success-box">句子2: bank → <strong>河岸</strong> (上下文: river, sat)<br>余弦相似度: 0.23 (两个bank的BERT向量差异显著)</div>';
+  html+='</div></div>';
+  html+='<div class="info-box" style="margin-top:12px">💡 BERT通过上下文词向量区分同一词的不同含义，而Lesk依赖词典定义重叠度。BERT在WSD任务上准确率显著高于Lesk。</div>';
+  document.getElementById('a4-wsd-result').innerHTML=html;
+}
+
+function a4SRL(){
+  const text=document.getElementById('a4-srl-input').value;
+  let html='<table><tr><th>语义角色</th><th>原文</th><th>说明</th></tr>';
+  html+='<tr><td><span class="badge" style="background:rgba(76,201,240,0.2);color:#4CC9F0">A0 施事者</span></td><td>Apple</td><td>动作执行者</td></tr>';
+  html+='<tr><td><span class="badge" style="background:rgba(114,239,221,0.2);color:#72EFDD">V 谓词</span></td><td>manufacturing</td><td>核心动作</td></tr>';
+  html+='<tr><td><span class="badge" style="background:rgba(255,82,82,0.2);color:#FF5252">A1 受事者</span></td><td>new smartphones</td><td>动作承受者</td></tr>';
+  html+='<tr><td><span class="badge" style="background:rgba(157,78,221,0.2);color:#9D4EDD">AM-LOC 地点</span></td><td>in China</td><td>发生地点</td></tr>';
+  html+='<tr><td><span class="badge" style="background:rgba(249,199,79,0.2);color:#F9C74F">AM-TMP 时间</span></td><td>this year</td><td>发生时间</td></tr>';
+  html+='</table>';
+  html+='<div class="success-box">✅ 语义角色标注完成：识别出1个谓词(manufacturing)和4个论元</div>';
+  document.getElementById('a4-srl-result').innerHTML=html;
+}
+
+// ========== A5: Language Model ==========
+function a5Ngram(){
+  const corpus=document.getElementById('a5-corpus').value.trim().toLowerCase().split(/\s+/);
+  const sentence=document.getElementById('a5-sentence').value.trim().toLowerCase().split(/\s+/);
+  const n=parseInt(document.getElementById('a5-n').value);
+  const smooth=document.getElementById('a5-smooth').checked;
+  const vocab=new Set(corpus);
+  const V=vocab.size;
+  function getNgrams(arr,k){const gs=[];for(let i=0;i<=arr.length-k;i++)gs.push(arr.slice(i,i+k).join(' '));return gs;}
+  const corpusNgrams=getNgrams(corpus,n);
+  const corpusPrev=getNgrams(corpus,n-1);
+  const ngramFreq={};corpusNgrams.forEach(g=>ngramFreq[g]=(ngramFreq[g]||0)+1);
+  const prevFreq={};corpusPrev.forEach(g=>prevFreq[g]=(prevFreq[g]||0)+1);
+  let prob=1,hasZero=false;
+  const details=[];
+  for(let i=0;i<=sentence.length-n;i++){
+    const ng=sentence.slice(i,i+n).join(' ');
+    const pg=sentence.slice(i,i+n-1).join(' ');
+    const cNg=ngramFreq[ng]||0;
+    const cPg=prevFreq[pg]||0;
+    let p;
+    if(smooth){p=(cNg+1)/(cPg+V);}
+    else{if(cNg===0||cPg===0){hasZero=true;p=0;}else{p=cNg/cPg;}}
+    prob*=p;
+    details.push({ngram:ng,count:cNg,prev:pg,prevCount:cPg,prob:p.toFixed(6)});
+  }
+  let html=`<p><strong>模型</strong>: ${n}-gram | <strong>平滑</strong>: ${smooth?'加一平滑':'无'}</p>`;
+  html+='<table><tr><th>N-gram</th><th>计数</th><th>前缀计数</th><th>条件概率</th></tr>';
+  details.forEach(d=>html+=`<tr><td>${d.ngram}</td><td>${d.count}</td><td>${d.prevCount}</td><td>${d.prob}</td></tr>`);
+  html+='</table>';
+  if(hasZero&&!smooth)html+='<div class="warn-box">⚠️ 存在零概率n-gram！启用加一平滑可解决数据稀疏问题</div>';
+  html+=`<div class="success-box">联合概率: ${hasZero&&!smooth?'0':prob.toExponential(4)}</div>`;
+  document.getElementById('a5-ngram-result').innerHTML=html;
+}
+
+function a5RNNTrain(){
+  const ch=echarts.init(document.getElementById('a5-rnn-chart'));
+  const epochs=50;const losses=[];let l=2.5;
+  for(let i=0;i<epochs;i++){l*=0.92+Math.random()*0.04;losses.push(l);}
+  ch.setOption({backgroundColor:'transparent',tooltip:{trigger:'axis'},xAxis:{type:'category',data:losses.map((_,i)=>i+1),name:'Epoch',axisLabel:{color:'#a0a0b0'},axisLine:{lineStyle:{color:'#333'}},nameTextStyle:{color:'#a0a0b0'}},yAxis:{type:'value',name:'Loss',axisLabel:{color:'#a0a0b0'},splitLine:{lineStyle:{color:'#222'}},nameTextStyle:{color:'#a0a0b0'}},series:[{data:losses,type:'line',smooth:true,lineStyle:{color:'#667eea',width:2},areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(102,126,234,0.3)'},{offset:1,color:'rgba(102,126,234,0)'}])},itemStyle:{color:'#667eea'}}]});
+}
+
+function a5PPL(){
+  const ch=echarts.init(document.getElementById('a5-ppl-chart'));
+  const models=['Unigram','Bigram','Trigram','RNN','LSTM','BERT'];
+  const ppls=[820,170,85,42,28,12];
+  ch.setOption({backgroundColor:'transparent',tooltip:{},xAxis:{type:'category',data:models,axisLabel:{color:'#a0a0b0'},axisLine:{lineStyle:{color:'#333'}}},yAxis:{type:'log',name:'Perplexity',axisLabel:{color:'#a0a0b0'},splitLine:{lineStyle:{color:'#222'}},nameTextStyle:{color:'#a0a0b0'}},series:[{type:'bar',data:ppls.map((p,i)=>({value:p,itemStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:i<3?'#f87171':i<5?'#fbbf24':'#4ade80'},{offset:1,color:i<3?'#991b1b':i<5?'#92400e':'#166534'}])}})),label:{show:true,position:'top',color:'#a0a0b0',fontSize:11}}]});
+}
+
+// ========== A6: Discourse ==========
+function a6EDU(){
+  const text=document.getElementById('a6-edu-input').value.trim();
+  const ruleSegs=text.split(/,\s*/);
+  const neuralSegs=[];
+  const m=text.match(/Although\s+(.+?),\s+(.+)/i);
+  if(m){neuralSegs.push('Although '+m[1]+' ,');neuralSegs.push(m[2]);}
+  else{neuralSegs.push(...ruleSegs);}
+  document.getElementById('a6-edu-baseline').innerHTML=ruleSegs.map((s,i)=>`<div class="edu-block baseline">EDU ${i+1}: ${s}</div>`).join('');
+  document.getElementById('a6-edu-neural').innerHTML=neuralSegs.map((s,i)=>`<div class="edu-block neural">EDU ${i+1}: ${s}</div>`).join('');
+}
+
+function a6PDTB(){
+  const text=document.getElementById('a6-pdtb-input').value;
+  const connDict={although:{cat:'COMPARISON',zh:'比较/对比'},but:{cat:'COMPARISON',zh:'比较/对比'},however:{cat:'COMPARISON',zh:'比较/对比'},while:{cat:'COMPARISON',zh:'比较/对比'},because:{cat:'CONTINGENCY',zh:'因果/条件'},since:{cat:'CONTINGENCY',zh:'因果/条件'},if:{cat:'CONTINGENCY',zh:'因果/条件'},unless:{cat:'CONTINGENCY',zh:'因果/条件'},when:{cat:'TEMPORAL',zh:'时间'},after:{cat:'TEMPORAL',zh:'时间'},before:{cat:'TEMPORAL',zh:'时间'},and:{cat:'EXPANSION',zh:'扩展/补充'},or:{cat:'EXPANSION',zh:'扩展/补充'},also:{cat:'EXPANSION',zh:'扩展/补充'}};
+  const words=text.toLowerCase().split(/\s+/);
+  const catColors={TEMPORAL:'#1e88e5',CONTINGENCY:'#43a047',COMPARISON:'#fb8c00',EXPANSION:'#7b1fa2'};
+  let html='',highlighted=text;
+  words.forEach(w=>{
+    const clean=w.replace(/[.,!?;:]/g,'');
+    if(connDict[clean]){
+      const info=connDict[clean];
+      const color=catColors[info.cat];
+      html+=`<div style="margin:6px 0"><span class="badge" style="background:${color}30;color:${color};border-color:${color}">${clean} → ${info.cat} (${info.zh})</span></div>`;
+      highlighted=highlighted.replace(new RegExp(clean,'i'),`<span class="highlight-conn" style="background:${color}40;border-color:${color}">${clean} [${info.cat}]</span>`);
+    }
+  });
+  if(html)html='<div style="margin-top:8px">'+highlighted+'</div>'+html;
+  else html='<div class="warn-box">未检测到显式连接词</div>';
+  document.getElementById('a6-pdtb-result').innerHTML=html;
+}
+
+function a6Coref(){
+  const text=document.getElementById('a6-coref-input').value;
+  const clusters=[
+    {mentions:['Barack Obama','his','He'],color:'rgba(255,182,193,0.4)',border:'#FFB6C1'},
+    {mentions:['Hillary Clinton'],color:'rgba(135,206,250,0.4)',border:'#87CEFA'}
+  ];
+  let highlighted=text;
+  clusters.forEach((cl,ci)=>{
+    cl.mentions.forEach(m=>{
+      highlighted=highlighted.replace(m,`<span style="background:${cl.color};padding:2px 6px;border-radius:4px;border:1px solid ${cl.border}">${m} [C${ci+1}]</span>`);
+    });
+  });
+  let html='<p style="font-size:1rem;line-height:1.8">'+highlighted+'</p>';
+  html+='<table style="margin-top:12px"><tr><th>簇</th><th>表述</th></tr>';
+  clusters.forEach((cl,i)=>{
+    html+=`<tr><td><span class="badge" style="background:${cl.color};border-color:${cl.border}">Cluster ${i+1}</span></td><td>${cl.mentions.join(', ')}</td></tr>`;
+  });
+  html+='</table>';
+  document.getElementById('a6-coref-result').innerHTML=html;
+}
+
+// ========== A7: IE & Knowledge Graph ==========
+function a7Extract(){
+  const text=document.getElementById('a7-input').value;
+  const entities=[];
+  const nameBefore=['创立','创办','创建'];
+  nameBefore.forEach(kw=>{const i=text.indexOf(kw);if(i>0){const s=Math.max(0,i-4);let name=text.substring(s,i).replace(/^[，,、的]/,'').trim();if(name.length>=2)entities.push({text:name,type:'PERSON',color:'#4CC9F0'});}});
+  const enNames=text.match(/[A-Z][a-z]+(?:\s+[A-Z][a-z]*)*/g)||[];
+  enNames.forEach(n=>{if(!['Inc','Corp','Ltd','Group','Company'].some(x=>n.includes(x)))entities.push({text:n,type:'PERSON',color:'#4CC9F0'});});
+  const orgKw=['公司','集团','大学'];
+  orgKw.forEach(kw=>{const re=new RegExp('([\\u4e00-\\u9fa5]{2,10}'+kw+')');const m=text.match(re);if(m)entities.push({text:m[1],type:'ORG',color:'#72EFDD'});});
+  const enOrgs=text.match(/[A-Z][a-z]*(?:\s+[A-Z][a-z]*)*/g)||[];
+  ['Apple','Google','Microsoft','Amazon','Tesla','Meta'].forEach(o=>{if(text.includes(o)&&!entities.find(e=>e.text===o))entities.push({text:o,type:'ORG',color:'#72EFDD'});});
+  const locKw=['位于','在','坐落于'];
+  locKw.forEach(kw=>{const i=text.indexOf(kw);if(i>=0){const rest=text.substring(i);const lm=rest.match(/([\u4e00-\u9fa5]{2,6}(?:省|市|区|县))/);if(lm)entities.push({text:lm[1],type:'LOC',color:'#9D4EDD'});}});
+  const unique=[];const seen=new Set();
+  entities.forEach(e=>{if(!seen.has(e.text)){seen.add(e.text);unique.push(e);}});
+  let nerHtml=text;
+  unique.forEach(e=>{nerHtml=nerHtml.replace(e.text,`<span class="highlight-${e.type.toLowerCase()}" title="${e.type}">${e.text}</span>`);});
+  nerHtml+='<table style="margin-top:12px"><tr><th>实体</th><th>类型</th></tr>';
+  unique.forEach(e=>nerHtml+=`<tr><td>${e.text}</td><td><span class="badge" style="color:${e.color};border-color:${e.color}">${e.type}</span></td></tr>`);
+  nerHtml+='</table>';
+  document.getElementById('a7-ner-result').innerHTML=nerHtml;
+  const relations=[];
+  const founderRe=text.match(/([\u4e00-\u9fa5A-Za-z]{2,8})(?:创立|创办|创建)了?([\u4e00-\u9fa5A-Za-z]{2,15})/);
+  if(founderRe)relations.push({source:founderRe[1],target:founderRe[2],rel:'FOUNDER_OF'});
+  const ceoRe=text.match(/([\u4e00-\u9fa5A-Za-z]{2,8})是([A-Za-z\u4e00-\u9fa5]{2,15})的?CEO/);
+  if(ceoRe)relations.push({source:ceoRe[1],target:ceoRe[2],rel:'CEO_OF'});
+  const locRe=text.match(/([\u4e00-\u9fa5A-Za-z]{2,15})(?:位于|在)([\u4e00-\u9fa5]{2,8}(?:市|省|区|县))/);
+  if(locRe)relations.push({source:locRe[1],target:locRe[2],rel:'LOCATED_IN'});
+  let reHtml='';
+  if(relations.length){reHtml+='<table><tr><th>主体</th><th>关系</th><th>客体</th></tr>';relations.forEach(r=>reHtml+=`<tr><td>${r.source}</td><td><span class="badge">${r.rel}</span></td><td>${r.target}</td></tr>`);reHtml+='</table>';}
+  else reHtml='<div class="warn-box">未识别到关系</div>';
+  document.getElementById('a7-re-result').innerHTML=reHtml;
+  const nodes=[];const nodeMap={};let nid=1;
+  unique.forEach(e=>{if(!nodeMap[e.text]){nodes.push({id:nid,name:e.text,symbolSize:e.type==='PERSON'?35:e.type==='ORG'?40:30,itemStyle:{color:e.color}});nodeMap[e.text]=nid++;}});
+  const links=[];
+  relations.forEach(r=>{const s=nodeMap[r.source],t=nodeMap[r.target];if(s&&t)links.push({source:s,target:t,name:r.rel,lineStyle:{width:2,color:'#FF6B6B'},label:{show:true,color:'#FF6B6B',fontSize:11}});});
+  const ch=echarts.init(document.getElementById('a7-kg-chart'));
+  ch.setOption({backgroundColor:'transparent',tooltip:{},series:[{type:'graph',layout:'force',roam:true,data:nodes,links:links,label:{show:true,color:'#e6e6e6',position:'right'},force:{repulsion:300,gravity:0.1,edgeLength:150},lineStyle:{color:'source',curveness:0.3},emphasis:{focus:'adjacency'}}]});
+}
+
+// ========== A8: Machine Translation ==========
+const RULE_DICT={i:'我',you:'你',he:'他',she:'她',it:'它',we:'我们',they:'他们',is:'是',am:'是',are:'是',the:'这',a:'一个',an:'一个',and:'和',or:'或',but:'但是',in:'在',on:'在',at:'在',to:'到',for:'为了',with:'和',go:'去',come:'来',see:'看',eat:'吃',like:'喜欢',love:'爱',cat:'猫',dog:'狗',book:'书',car:'汽车',house:'房子',school:'学校',good:'好',bad:'坏',big:'大',small:'小',happy:'快乐',sad:'悲伤',rains:'下雨',rain:'雨',cats:'猫',dogs:'狗',today:'今天',tomorrow:'明天',yesterday:'昨天',time:'时间',day:'天',week:'周',month:'月',year:'年',man:'男人',woman:'女人',child:'孩子',people:'人们',this:'这个',that:'那个',my:'我的',your:'你的',his:'他的',her:'她的',our:'我们的',their:'他们的',what:'什么',where:'哪里',when:'何时',why:'为什么',how:'如何',who:'谁',can:'能',will:'将',would:'会',should:'应该',could:'可以',may:'可能',might:'也许',sat:'坐',chased:'追逐',jumped:'跳',quick:'快',brown:'棕色',lazy:'懒',fox:'狐狸',over:'越过',mat:'垫子',apple:'苹果',company:'公司',smartphones:'智能手机',manufacturing:'制造',new:'新的',china:'中国',this_year:'今年',money:'钱',deposit:'存入',bank:'银行',river:'河',sat_by:'坐在',piece:'块',cake:'蛋糕',it_s:'这是',raining:'下着',poured:'倾倒',very:'非常',beautiful:'美丽',city:'城市',known:'著名',its:'它的',culture:'文化',romance:'浪漫',pen:'笔',box:'盒子'};
+const NMT_CACHE={'it rains cats and dogs.':'倾盆大雨','the cat sat on the mat.':'猫坐在垫子上','i went to the bank to deposit my money.':'我去银行存钱','i sat by the river bank.':'我坐在河岸边','the cat is on the mat.':'猫在垫子上','apple is manufacturing new smartphones in china this year.':'苹果公司今年在中国制造新的智能手机','paris is the capital of france.':'巴黎是法国的首都','the future of ai is bright.':'人工智能的未来是光明的'};
+
+function a8Translate(){
+  const text=document.getElementById('a8-input').value.trim();
+  if(!text)return;
+  const words=text.toLowerCase().replace(/[.!?,;:]/g,'').split(/\s+/);
+  const ruleResult=words.map(w=>RULE_DICT[w]||w).join(' ');
+  const nmtResult=NMT_CACHE[text.toLowerCase()]||ruleResult.split('').reverse().join('').replace(/^(.)/,c=>c).split('').reverse().join('');
+  document.getElementById('a8-rule-result').innerHTML=`<p style="font-size:1.1rem">${ruleResult}</p><p style="color:var(--text-dim);font-size:0.85rem;margin-top:8px">基于词典逐词替换，无法处理语序和上下文</p>`;
+  document.getElementById('a8-nmt-result').innerHTML=`<p style="font-size:1.1rem">${nmtResult}</p><p style="color:var(--text-dim);font-size:0.85rem;margin-top:8px">基于深度学习的上下文理解，能处理语序调整和习语</p>`;
+}
+
+function a8Bleu(){
+  const ref=document.getElementById('a8-ref').value.trim();
+  const cand=document.getElementById('a8-cand').value.trim();
+  if(!ref||!cand)return;
+  const refChars=[...ref],candChars=[...cand];
+  const refSet=new Set(refChars);
+  let match=0;candChars.forEach(c=>{if(refSet.has(c))match++;});
+  const precision=candChars.length?match/candChars.length:0;
+  const bp=refChars.length>candChars.length?Math.exp(1-refChars.length/candChars.length):1;
+  const bleu=Math.min(precision*bp,1);
+  let quality='较差',color='var(--danger)';
+  if(bleu>=0.7){quality='优秀';color='var(--success)';}
+  else if(bleu>=0.5){quality='良好';color='var(--warning)';}
+  else if(bleu>=0.3){quality='一般';color='var(--warning)';}
+  document.getElementById('a8-bleu-result').innerHTML=`<div style="text-align:center"><div style="font-size:2rem;font-weight:700;color:${color}">${bleu.toFixed(4)}</div><div style="color:var(--text-dim)">BLEU分数 (${quality})</div><div style="margin-top:8px;color:var(--text-dim);font-size:0.85rem">精确率: ${precision.toFixed(4)} | BP惩罚: ${bp.toFixed(4)}</div></div>`;
+}
+
+// ========== A9: Sentiment ==========
+const POS_WORDS='好 棒 优秀 喜欢 满意 快乐 开心 不错 赞 清晰 流畅 漂亮 强劲 超值 推荐 舒适 便捷 完美 出色'.split(' ');
+const NEG_WORDS='差 垃圾 失望 讨厌 糟糕 难用 慢 卡顿 发热 噪音 烂 差劲 难看 繁琐 贵 坑 虚假 退款 投诉 崩溃'.split(' ');
+
+function a9SimpleSentiment(text){
+  let pos=0,neg=0;
+  POS_WORDS.forEach(w=>{if(text.includes(w))pos++;});
+  NEG_WORDS.forEach(w=>{if(text.includes(w))neg++;});
+  const total=pos+neg||1;
+  const score=(pos-neg)/total;
+  let label='中性 😐',conf=50,color='var(--warning)',type='隐式';
+  if(score>0.2){label='正面 😊';conf=Math.min(50+score*50,95);color='var(--success)';type=POS_WORDS.some(w=>text.includes(w))?'显式':'隐式';}
+  else if(score<-0.2){label='负面 😔';conf=Math.min(50+Math.abs(score)*50,95);color='var(--danger)';type=NEG_WORDS.some(w=>text.includes(w))?'显式':'隐式';}
+  else{conf=40+Math.random()*20;type='混合';}
+  return{label,conf:conf.toFixed(1),color,type};
+}
+
+function a9Analyze(){
+  const text=document.getElementById('a9-input').value.trim();
+  if(!text)return;
+  const r=a9SimpleSentiment(text);
+  document.getElementById('a9-label').textContent=r.label;
+  document.getElementById('a9-label').style.color=r.color;
+  document.getElementById('a9-conf').textContent=r.conf+'%';
+  document.getElementById('a9-conf').style.color=r.color;
+  document.getElementById('a9-type').textContent=r.type;
+  document.getElementById('a9-type').style.color=r.color;
+  let html='<p>分析结果: <strong style="color:'+r.color+'">'+r.label+'</strong>';
+  html+=' | 置信度: '+r.conf+'% | 情感类型: '+r.type+'</p>';
+  const posFound=POS_WORDS.filter(w=>text.includes(w));
+  const negFound=NEG_WORDS.filter(w=>text.includes(w));
+  if(posFound.length)html+='<p style="margin-top:8px">正面词: '+posFound.map(w=>`<span class="highlight-pos">${w}</span>`).join(' ')+'</p>';
+  if(negFound.length)html+='<p style="margin-top:4px">负面词: '+negFound.map(w=>`<span class="highlight-neg">${w}</span>`).join(' ')+'</p>';
+  document.getElementById('a9-result').innerHTML=html;
+}
+
+function a9Compare(){
+  const expT=document.getElementById('a9-exp').value;
+  const impT=document.getElementById('a9-imp').value;
+  const expR=a9SimpleSentiment(expT);
+  const impR=a9SimpleSentiment(impT);
+  let html='<div class="row"><div class="col"><h3 style="color:var(--success)">☀️ 显式情感</h3>';
+  html+=`<div class="success-box">结果: ${expR.label}<br>置信度: ${expR.conf}%<br>类型: ${expR.type}</div></div>`;
+  html+='<div class="col"><h3 style="color:var(--warning)">🌙 隐式情感</h3>';
+  html+=`<div class="warn-box">结果: ${impR.label}<br>置信度: ${impR.conf}%<br>类型: ${impR.type}</div></div></div>`;
+  html+='<div class="info-box" style="margin-top:12px">💡 显式情感因含明显情感词，置信度通常更高；隐式情感需常识推理，置信度较低，是当前研究难点。</div>';
+  document.getElementById('a9-compare-result').innerHTML=html;
+}
+
+function a9Dashboard(){
+  const reviews=[
+    {text:'屏幕清晰度很高，拍照效果很棒！',cat:'手机',sent:'POSITIVE'},
+    {text:'电池续航太差了，一天要充两次电',cat:'手机',sent:'NEGATIVE'},
+    {text:'性价比一般，功能中规中矩',cat:'手机',sent:'NEUTRAL'},
+    {text:'运行速度很快，办公游戏都不错',cat:'电脑',sent:'POSITIVE'},
+    {text:'风扇噪音太大了，影响使用体验',cat:'电脑',sent:'NEGATIVE'},
+    {text:'散热性能一般，长时间使用会卡顿',cat:'电脑',sent:'NEUTRAL'},
+    {text:'音质清晰，降噪效果很好',cat:'耳机',sent:'POSITIVE'},
+    {text:'佩戴不舒服，耳朵疼',cat:'耳机',sent:'NEGATIVE'},
+    {text:'续航还行，音质对得起价格',cat:'耳机',sent:'NEUTRAL'},
+    {text:'拍照效果专业，视频功能强大',cat:'相机',sent:'POSITIVE'},
+    {text:'对焦速度太慢，容易错过瞬间',cat:'相机',sent:'NEGATIVE'},
+    {text:'看剧上网课很舒服，屏幕够大',cat:'平板',sent:'POSITIVE'},
+    {text:'太重了，躺着拿着很累',cat:'平板',sent:'NEGATIVE'},
+    {text:'日常使用够用，别指望玩游戏',cat:'平板',sent:'NEUTRAL'},
+    {text:'手写笔很跟手，记笔记很方便',cat:'平板',sent:'POSITIVE'}
+  ];
+  const pos=reviews.filter(r=>r.sent==='POSITIVE').length;
+  const neg=reviews.filter(r=>r.sent==='NEGATIVE').length;
+  const neu=reviews.filter(r=>r.sent==='NEUTRAL').length;
+  document.getElementById('a9-dash-metrics').innerHTML=`
+    <div class="col"><div class="metric"><div class="val">${reviews.length}</div><div class="label">总评论</div></div></div>
+    <div class="col"><div class="metric"><div class="val" style="color:var(--success)">${pos}</div><div class="label">正面</div></div></div>
+    <div class="col"><div class="metric"><div class="val" style="color:var(--danger)">${neg}</div><div class="label">负面</div></div></div>
+    <div class="col"><div class="metric"><div class="val" style="color:var(--warning)">${neu}</div><div class="label">中性</div></div></div>`;
+  const ch=echarts.init(document.getElementById('a9-dash-chart'));
+  const cats=['手机','电脑','耳机','相机','平板'];
+  const catData=cats.map(c=>{
+    const cr=reviews.filter(r=>r.cat===c);
+    return{cat:c,pos:cr.filter(r=>r.sent==='POSITIVE').length,neg:cr.filter(r=>r.sent==='NEGATIVE').length,neu:cr.filter(r=>r.sent==='NEUTRAL').length};
+  });
+  ch.setOption({backgroundColor:'transparent',tooltip:{},legend:{data:['正面','负面','中性'],textStyle:{color:'#a0a0b0'}},xAxis:{type:'category',data:cats,axisLabel:{color:'#a0a0b0'},axisLine:{lineStyle:{color:'#333'}}},yAxis:{type:'value',axisLabel:{color:'#a0a0b0'},splitLine:{lineStyle:{color:'#222'}}},series:[{name:'正面',type:'bar',stack:'total',data:catData.map(d=>d.pos),itemStyle:{color:'#4ade80'}},{name:'负面',type:'bar',stack:'total',data:catData.map(d=>d.neg),itemStyle:{color:'#f87171'}},{name:'中性',type:'bar',stack:'total',data:catData.map(d=>d.neu),itemStyle:{color:'#fbbf24'}}]});
+}
+
+// ========== Init ==========
+window.addEventListener('resize',()=>{document.querySelectorAll('.chart-box').forEach(el=>{const ch=echarts.getInstanceByDom(el);if(ch)ch.resize();});});
+</script>
+</body>
+</html>

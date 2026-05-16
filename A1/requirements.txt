@@ -1,0 +1,10 @@
+streamlit
+jieba
+plotly
+wordcloud
+matplotlib
+pandas
+numpy
+opencc-python-reimplemented
+scikit-learn
+snownlp
